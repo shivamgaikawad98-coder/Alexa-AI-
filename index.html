@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexa AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d19;color:white;
+ font-family:Arial,sans-serif;
+ display:flex;justify-content:center;
+ min-height:100vh;
+}
+.app{width:100%;max-width:500px;padding:22px}
+h1{text-align:center;color:#8b9cff}
+.robot{
+ width:125px;height:125px;border-radius:50%;
+ background:linear-gradient(135deg,#596dff,#c05cff);
+ display:grid;place-items:center;
+ font-size:65px;margin:35px auto;
+ box-shadow:0 0 35px #596dff;
+}
+#status{text-align:center;color:#aab4d0}
+#chat{
+ height:300px;overflow:auto;
+ background:#121a2b;border-radius:15px;
+ padding:12px;margin:20px 0;
+}
+.msg{padding:11px;margin:9px 0;
+ border-radius:12px;background:#263653;
+ overflow-wrap:anywhere}
+.user{background:#394b85;text-align:right}
+.controls{display:flex;gap:8px}
+input{
+ flex:1;min-width:0;padding:14px;
+ border:0;border-radius:12px;
+ background:#202b42;color:white;
+}
+button{
+ padding:13px;border:0;border-radius:12px;
+ background:#6478ff;color:white;
+ font-size:15px;
+}
+.mic{width:100%;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>✨ Alexa AI ✨</h1>
+<div class="robot">👩🏻</div>
+<p id="status">नमस्कार! मी Alexa आहे ❤️</p>
+<div id="chat">
+<div class="msg">नमस्कार! मला मेसेज कर किंवा माइकवर बोल.</div>
+</div>
+<div class="controls">
+<input id="message" placeholder="इथे मेसेज लिही...">
+<button onclick="send()">Send</button>
+</div>
+<button class="mic" onclick="listen()">🎤 बोलण्यासाठी क्लिक कर</button>
+</div>
+<script>
+const chat=document.getElementById("chat");
+const statusText=document.getElementById("status");
+
+function add(text,cls){
+ const div=document.createElement("div");
+ div.className="msg "+cls;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="mr-IN";
+ const voices=speechSynthesis.getVoices();
+ const female=voices.find(v=>
+ /female|woman/i.test(v.name));
+ if(female) speech.voice=female;
+ speechSynthesis.speak(speech);
+}
+
+function send(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+ add(text,"user");
+ input.value="";
+ const reply="तुझा मेसेज मिळाला! माझा AI मेंदू जोडण्याचे काम अजून बाकी आहे.";
+ add(reply,"");
+ speak(reply);
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+ if(!SR){
+ statusText.textContent="या ब्राउझरमध्ये Voice Recognition उपलब्ध नाही.";
+ return;
+ }
+ const rec=new SR();
+ rec.lang="mr-IN";
+ rec.onstart=()=>statusText.textContent="मी ऐकत आहे...";
+ rec.onresult=e=>{
+ document.getElementById("message").value=
+ e.results[0][0].transcript;
+ send();
+ };
+ rec.onerror=()=>statusText.textContent="माइक तपासा आणि पुन्हा प्रयत्न करा.";
+ rec.onend=()=>statusText.textContent="Alexa तयार आहे ❤️";
+ rec.start();
+}
+</script>
+</body>
+</html>
